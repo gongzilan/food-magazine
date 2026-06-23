@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>味觉地图 · FLAVOR ATLAS — 全国地道风味巡礼</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --paper: #f4efe6;
+  --paper-dark: #e8e0d0;
+  --ink: #1a1a18;
+  --ink-light: #3d3a34;
+  --accent: #8b2500;
+  --accent-light: #c4553a;
+  --gold: #b8860b;
+  --serif: 'Playfair Display', 'Noto Serif SC', Georgia, serif;
+  --mono: 'IBM Plex Mono', 'Courier New', monospace;
+  --serif-cn: 'Noto Serif SC', 'Songti SC', serif;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--mono);
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.7;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ===== PAPER TEXTURE OVERLAY ===== */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.6;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(0,0,0,0.008) 3px,
+    rgba(0,0,0,0.008) 4px
+  );
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-light); }
+
+/* ===== PAGE TRANSITION / FLIP EFFECT ===== */
+.page-section {
+  perspective: 2000px;
+  transform-style: preserve-3d;
+}
+
+.page-section .page-inner {
+  transform-origin: left center;
+  transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1),
+              opacity 0.6s ease;
+}
+
+.page-section.flipping .page-inner {
+  transform: rotateY(-8deg);
+  opacity: 0.7;
+}
+
+/* ===== COVER / HERO ===== */
+.cover {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  padding: 2rem;
+  overflow: hidden;
+}
+
+.cover::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--paper-dark) 0%, transparent 60%);
+  opacity: 0.5;
+}
+
+.cover-issue {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  margin-bottom: 1rem;
+  position: relative;
+}
+
+.cover-issue span {
+  display: inline-block;
+  border: 1px solid var(--ink-light);
+  padding: 0.2em 0.6em;
+  margin-right: 1em;
+}
+
+.cover-title {
+  font-family: var(--serif);
+  font-weight: 900;
+  font-size: clamp(4rem, 12vw, 10rem);
+  line-height: 0.9;
+  margin-left: -0.08em;
+  position: relative;
+  color: var(--ink);
+}
+
+.cover-title .cn {
+  font-family: var(--serif-cn);
+  font-size: 0.5em;
+  display: block;
+  margin-top: 0.3em;
+  letter-spacing: 0.15em;
+  font-weight: 700;
+}
+
+.cover-title::after {
+  content: '';
+  display: block;
+  width: 120px;
+  height: 3px;
+  background: var(--accent);
+  margin-top: 1.5rem;
+}
+
+.cover-subtitle {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--ink-light);
+  margin-top: 1.5rem;
+  max-width: 500px;
+  line-height: 1.8;
+  letter-spacing: 0.02em;
+}
+
+.cover-meta {
+  position: absolute;
+  bottom: 3rem;
+  left: 2rem;
+  right: 2rem;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--ink-light);
+  letter-spacing: 0.1em;
+  border-top: 1px solid rgba(0,0,0,0.1);
+  padding-top: 1rem;
+}
+
+.cover-deco {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  font-family: var(--serif);
+  font-size: 12rem;
+  font-weight: 900;
+  color: rgba(0,0,0,0.03);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ===== NAVIGATION / TABLE OF CONTENTS ===== */
+.toc {
+  padding: 4rem 2rem;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid rgba(0,0,0,0.1);
+  background: linear-gradient(180deg, var(--paper) 0%, var(--paper-dark) 100%);
+}
+
+.toc-header {
+  font-family: var(--serif);
+  font-size: 0.85rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  margin-bottom: 3rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.toc-header::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(0,0,0,0.15);
+}
+
+.toc-list {
+  list-style: none;
+  max-width: 800px;
+}
+
+.toc-item {
+  display: flex;
+  align-items: baseline;
+  padding: 1.2rem 0;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.toc-item:hover {
+  padding-left: 1rem;
+}
+
+.toc-item:hover .toc-num {
+  font-size: 2.8rem;
+  color: var(--accent);
+}
+
+.toc-num {
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--ink-light);
+  min-width: 80px;
+  transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  font-style: italic;
+}
+
+.toc-text {
+  flex: 1;
+}
+
+.toc-title {
+  font-family: var(--serif-cn);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.toc-desc {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--ink-light);
+  margin-top: 0.3rem;
+  letter-spacing: 0.05em;
+}
+
+.toc-page {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--ink-light);
+  letter-spacing: 0.1em;
+}
+
+.toc-item:hover .toc-title { color: var(--accent); }
+
+/* ===== MAIN CONTENT GRID ===== */
+.magazine-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1fr;
+  gap: 0;
+  padding: 0 2rem;
+  position: relative;
+}
+
+.magazine-grid::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(2rem + (100% - 4rem) * 0.3125);
+  width: 1px;
+  height: 100%;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0,0,0,0.1) 0px,
+    rgba(0,0,0,0.1) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+.magazine-grid::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: calc(2rem + (100% - 4rem) * 0.25);
+  width: 1px;
+  height: 100%;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0,0,0,0.1) 0px,
+    rgba(0,0,0,0.1) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+.col-left {
+  padding-right: 2rem;
+}
+
+.col-center {
+  padding: 0 2rem;
+}
+
+.col-right {
+  padding-left: 2rem;
+}
+
+/* ===== SECTION HEADER ===== */
+.section-header {
+  grid-column: 1 / -1;
+  padding: 5rem 0 3rem;
+  position: relative;
+}
+
+.section-header::before {
+  content: '';
+  position: absolute;
+  top: 3rem;
+  left: -2rem;
+  right: -2rem;
+  height: 1px;
+  background: var(--ink);
+}
+
+.section-num {
+  font-family: var(--serif);
+  font-size: 8rem;
+  font-weight: 900;
+  font-style: italic;
+  color: rgba(0,0,0,0.06);
+  position: absolute;
+  top: 1rem;
+  left: -0.5rem;
+  line-height: 1;
+}
+
+.section-title {
+  font-family: var(--serif-cn);
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: var(--ink);
+  position: relative;
+  z-index: 1;
+}
+
+.section-title-en {
+  font-family: var(--serif);
+  font-size: 0.85rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--ink-light);
+  letter-spacing: 0.15em;
+  margin-top: 0.3rem;
+}
+
+.section-line {
+  width: 60px;
+  height: 2px;
+  background: var(--accent);
+  margin-top: 1rem;
+}
+
+/* ===== FOOD CARD ===== */
+.food-card {
+  margin-bottom: 3rem;
+  position: relative;
+  break-inside: avoid;
+}
+
+.food-img-wrap {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  aspect-ratio: 4/3;
+  background: var(--paper-dark);
+}
+
+.food-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.2) contrast(1.05) brightness(0.95);
+  transition: transform 0.6s ease, filter 0.6s ease;
+}
+
+.food-card:hover .food-img-wrap img {
+  transform: scale(1.03);
+  filter: sepia(0.1) contrast(1.08) brightness(1);
+}
+
+/* noise overlay on images */
+.food-img-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.food-caption {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--ink-light);
+  letter-spacing: 0.1em;
+  border-bottom: 1px solid rgba(0,0,0,0.1);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+
+.food-name {
+  font-family: var(--serif-cn);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.2rem;
+}
+
+.food-name-en {
+  font-family: var(--serif);
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--ink-light);
+  margin-bottom: 0.8rem;
+}
+
+.food-origin {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 0.8rem;
+}
+
+.food-desc {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.9;
+  color: var(--ink-light);
+  text-align: justify;
+  margin-bottom: 1rem;
+}
+
+.food-price {
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.8rem;
+}
+
+.food-price .currency {
+  font-size: 0.7rem;
+  font-weight: 400;
+}
+
+.food-buy {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--ink);
+  padding: 0.7em 2em;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.food-buy::before {
+  content: '→';
+  position: absolute;
+  left: -1.5em;
+  transition: left 0.3s ease;
+}
+
+.food-buy:hover {
+  background: var(--accent);
+  color: var(--paper);
+  padding-left: 2.5em;
+}
+
+.food-buy:hover::before {
+  left: 0.8em;
+}
+
+/* ===== FEATURED / HERO CARD ===== */
+.food-card.featured {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 3rem;
+  align-items: center;
+  padding: 3rem 0;
+  border-top: 3px solid var(--ink);
+  border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+
+.food-card.featured .food-img-wrap {
+  aspect-ratio: 3/2;
+}
+
+.food-card.featured .food-name {
+  font-size: 2rem;
+}
+
+.food-card.featured .food-desc {
+  font-size: 0.85rem;
+}
+
+.food-card.featured .section-num {
+  font-size: 12rem;
+}
+
+/* ===== PULL QUOTE ===== */
+.pull-quote {
+  grid-column: 1 / -1;
+  font-family: var(--serif-cn);
+  font-size: 1.8rem;
+  font-weight: 400;
+  color: var(--ink);
+  text-align: center;
+  padding: 4rem 6rem;
+  position: relative;
+  line-height: 1.6;
+}
+
+.pull-quote::before,
+.pull-quote::after {
+  content: '"';
+  font-family: var(--serif);
+  font-size: 6rem;
+  color: var(--accent);
+  opacity: 0.3;
+  position: absolute;
+  line-height: 1;
+}
+
+.pull-quote::before { top: 1rem; left: 2rem; }
+.pull-quote::after { content: '"'; bottom: 0; right: 2rem; }
+
+.pull-quote-attr {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--ink-light);
+  letter-spacing: 0.2em;
+  margin-top: 1rem;
+  display: block;
+}
+
+/* ===== SIDEBAR ELEMENTS ===== */
+.sidebar-box {
+  border: 1px solid rgba(0,0,0,0.15);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.sidebar-box::before {
+  content: attr(data-label);
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  position: absolute;
+  top: -0.5em;
+  left: 1rem;
+  background: var(--paper);
+  padding: 0 0.5em;
+}
+
+.sidebar-list {
+  list-style: none;
+}
+
+.sidebar-list li {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px dotted rgba(0,0,0,0.1);
+  display: flex;
+  justify-content: space-between;
+}
+
+.sidebar-list li:last-child { border-bottom: none; }
+
+.sidebar-list .label { color: var(--ink-light); }
+.sidebar-list .value { color: var(--ink); font-weight: 500; }
+
+/* ===== PAGE DIVIDER ===== */
+.page-divider {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem 0;
+}
+
+.page-divider::before,
+.page-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(0,0,0,0.12);
+}
+
+.page-divider .ornament {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  color: var(--accent);
+  opacity: 0.5;
+}
+
+/* ===== COLOPHON / FOOTER ===== */
+.colophon {
+  margin-top: 4rem;
+  padding: 4rem 2rem 3rem;
+  border-top: 3px double var(--ink);
+  background: linear-gradient(180deg, var(--paper-dark) 0%, var(--paper) 100%);
+}
+
+.colophon-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 3rem;
+}
+
+.colophon-block h4 {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+
+.colophon-block p,
+.colophon-block li {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  line-height: 1.8;
+  color: var(--ink-light);
+}
+
+.colophon-block ul { list-style: none; }
+.colophon-block li { padding: 0.2rem 0; }
+
+.colophon-bottom {
+  max-width: 900px;
+  margin: 3rem auto 0;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(0,0,0,0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.colophon-issn {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: var(--ink-light);
+}
+
+.colophon-issn .issn-num {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ink);
+  display: block;
+  margin-top: 0.3rem;
+  letter-spacing: 0.1em;
+}
+
+.colophon-logo {
+  font-family: var(--serif);
+  font-size: 1.8rem;
+  font-weight: 900;
+  font-style: italic;
+  color: var(--ink);
+  opacity: 0.2;
+}
+
+.colophon-copyright {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--ink-light);
+  text-align: center;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(0,0,0,0.06);
+  letter-spacing: 0.1em;
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ===== SCROLL ANIMATIONS ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal-left.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ===== FLIP TRANSITION BETWEEN SECTIONS ===== */
+.section-flip-wrapper {
+  position: relative;
+  overflow: hidden;
+}
+
+.section-flip-wrapper::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.05), transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .magazine-grid {
+    grid-template-columns: 1fr;
+    padding: 0 1.5rem;
+  }
+
+  .magazine-grid::before,
+  .magazine-grid::after { display: none; }
+
+  .col-left, .col-center, .col-right {
+    padding: 0;
+  }
+
+  .food-card.featured {
+    grid-template-columns: 1fr;
+  }
+
+  .colophon-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .cover-title {
+    margin-left: 0;
+  }
+
+  .pull-quote {
+    padding: 3rem 2rem;
+    font-size: 1.3rem;
+  }
+}
+
+/* ===== NUMBER BADGE ===== */
+.num-badge {
+  display: inline-block;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+  width: 2rem;
+  height: 2rem;
+  line-height: 1.8rem;
+  text-align: center;
+  border-radius: 50%;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+
+/* ===== AD STRIP ===== */
+.ad-strip {
+  grid-column: 1 / -1;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.ad-strip .ad-dot {
+  width: 4px;
+  height: 4px;
+  background: var(--paper);
+  border-radius: 50%;
+  opacity: 0.4;
+}
+
+/* ===== RUNNING HEADER ===== */
+.running-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  background: var(--paper);
+  padding: 0.8rem 2rem;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  display: flex;
+  justify-content: space-between;
+  transform: translateY(-100%);
+  transition: transform 0.3s ease;
+}
+
+.running-header.show {
+  transform: translateY(0);
+}
+
+.running-header .page-indicator {
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+
+<!-- RUNNING HEADER -->
+<div class="running-header" id="runningHeader">
+  <span>味觉地图 · Flavor Atlas</span>
+  <span class="page-indicator" id="pageIndicator">— 01 —</span>
+  <span>二〇二六年 · 夏</span>
+</div>
+
+<!-- ===== COVER ===== -->
+<section class="cover page-section" id="cover">
+  <div class="page-inner">
+    <div class="cover-deco">味</div>
+    <div class="cover-issue">
+      <span>VOL. XXVI</span>
+      <span>NO. 06</span>
+      <span>2026 夏</span>
+    </div>
+    <h1 class="cover-title">
+      FLAVOR<br>ATLAS
+      <span class="cn">味 觉 地 图</span>
+    </h1>
+    <p class="cover-subtitle">
+      全国地道风味巡礼 · 从舌尖出发，跨越山海，寻味四方。<br>
+      精选九款地方代表性美食，每一口都是故土的记忆。
+    </p>
+    <div class="cover-meta">
+      <span>定价 ¥38.00</span>
+      <span>ISSN 2026-0623</span>
+      <span>全国各大书报亭有售</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TABLE OF CONTENTS ===== -->
+<nav class="toc" id="toc">
+  <div class="toc-header">目 录 · Contents</div>
+  <ul class="toc-list">
+    <li class="toc-item" onclick="scrollToSection('sec-sichuan')">
+      <span class="toc-num">01</span>
+      <div class="toc-text">
+        <div class="toc-title">川渝麻辣</div>
+        <div class="toc-desc">SICHUAN &amp; CHONGQING · 麻辣鲜香，百味之首</div>
+      </div>
+      <span class="toc-page">P. 03</span>
+    </li>
+    <li class="toc-item" onclick="scrollToSection('sec-guangdong')">
+      <span class="toc-num">02</span>
+      <div class="toc-text">
+        <div class="toc-title">粤式精致</div>
+        <div class="toc-desc">GUANGDONG · 食不厌精，脍不厌细</div>
+      </div>
+      <span class="toc-page">P. 07</span>
+    </li>
+    <li class="toc-item" onclick="scrollToSection('sec-shaanxi')">
+      <span class="toc-num">03</span>
+      <div class="toc-text">
+        <div class="toc-title">秦风面食</div>
+        <div class="toc-desc">SHAANXI · 一面百样，样样地道</div>
+      </div>
+      <span class="toc-page">P. 11</span>
+    </li>
+    <li class="toc-item" onclick="scrollToSection('sec-yunnan')">
+      <span class="toc-num">04</span>
+      <div class="toc-text">
+        <div class="toc-title">滇味山珍</div>
+        <div class="toc-desc">YUNNAN · 山野之味，自然馈赠</div>
+      </div>
+      <span class="toc-page">P. 15</span>
+    </li>
+    <li class="toc-item" onclick="scrollToSection('sec-dongbei')">
+      <span class="toc-num">05</span>
+      <div class="toc-text">
+        <div class="toc-title">东北豪情</div>
+        <div class="toc-desc">NORTHEAST · 大碗喝酒，大口吃肉</div>
+      </div>
+      <span class="toc-page">P. 19</span>
+    </li>
+  </ul>
+</nav>
+
+<!-- ===== SECTION 01: 川渝 ===== -->
+<div class="section-flip-wrapper" id="sec-sichuan">
+<div class="magazine-grid">
+  <div class="section-header reveal-left">
+    <span class="section-num">01</span>
+    <h2 class="section-title">川渝麻辣</h2>
+    <p class="section-title-en">SICHUAN &amp; CHONGQING — Where Numbness Meets Fire</p>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Featured Item -->
+  <div class="food-card featured reveal">
+    <div class="food-img-wrap">
+      <img src="https://images.unsplash.com/photo-1563245372-f21724e3856d?w=800&q=80" alt="四川火锅" loading="lazy">
+    </div>
+    <div>
+      <div class="food-origin"><span class="num-badge">01</span>四川 · 成都</div>
+      <h3 class="food-name">成都老火锅</h3>
+      <p class="food-name-en">Chengdu Traditional Hot Pot</p>
+      <p class="food-desc">
+        红油翻滚，花椒麻香。成都火锅讲究"麻、辣、鲜、香"四味合一。
+        牛油锅底以郫县豆瓣、干辣椒、花椒为灵魂，文火慢熬四小时以上。
+        毛肚七上八下，黄喉脆爽弹牙，鸭肠十秒即食——每一口都是对味蕾的极致挑逗。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>68 <span class="currency">起 / 套装</span></p>
+      <a href="https://s.taobao.com/search?q=成都老火锅底料正宗" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+  </div>
+
+  <!-- Left column -->
+  <div class="col-left">
+    <div class="food-card reveal">
+      <div class="food-img-wrap">
+        <img src="https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=600&q=80" alt="麻婆豆腐" loading="lazy">
+      </div>
+      <div class="food-caption">PLATE 01-A · 传统做法</div>
+      <div class="food-origin">四川 · 成都</div>
+      <h3 class="food-name">麻婆豆腐</h3>
+      <p class="food-name-en">Mapo Tofu</p>
+      <p class="food-desc">
+        嫩豆腐配牛肉末，以郫县豆瓣酱打底，花椒面点睛。
+        "麻、辣、烫、香、酥、嫩、鲜、活"八字真诀，缺一不可。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>32</p>
+      <a href="https://s.taobao.com/search?q=麻婆豆腐调料正宗" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+  </div>
+
+  <!-- Center column -->
+  <div class="col-center">
+    <div class="sidebar-box" data-label="川味小知识">
+      <ul class="sidebar-list">
+        <li><span class="label">花椒产地</span><span class="value">汉源 / 茂县</span></li>
+        <li><span class="label">辣椒品种</span><span class="value">二荆条 / 子弹头</span></li>
+        <li><span class="label">豆瓣之乡</span><span class="value">郫都区</span></li>
+        <li><span class="label">火锅起源</span><span class="value">清末·重庆码头</span></li>
+        <li><span class="label">非遗项目</span><span class="value">12 项</span></li>
+      </ul>
+    </div>
+
+    <div class="food-card reveal">
+      <div class="food-img-wrap">
+        <img src="https://images.unsplash.com/photo-1525755662778-989d0524087e?w=600&q=80" alt="担担面" loading="lazy">
+      </div>
+      <div class="food-caption">PLATE 02-B · 担担面</div>
+      <div class="food-origin">四川 · 成都</div>
+      <h3 class="food-name">担担面</h3>
+      <p class="food-name-en">Dan Dan Noodles</p>
+      <p class="food-desc">
+        因挑夫沿街叫卖而得名。面条细薄，臊子酥香，
+        花椒油、芝麻酱、红油层层叠味，一碗入魂。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>28</p>
+      <a href="https://s.taobao.com/search?q=担担面速食正宗" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+  </div>
+
+  <!-- Right column -->
+  <div class="col-right">
+    <div class="food-card reveal">
+      <div class="food-img-wrap">
+        <img src="https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=600&q=80" alt="夫妻肺片" loading="lazy">
+      </div>
+      <div class="food-caption">PLATE 03-C · 夫妻肺片</div>
+      <div class="food-origin">四川 · 成都</div>
+      <h3 class="food-name">夫妻肺片</h3>
+      <p class="food-name-en">Sliced Beef &amp; Ox Tongue in Chili Sauce</p>
+      <p class="food-desc">
+        牛肉、牛舌、牛肚切薄片，红油辣椒拌匀，
+        撒以芝麻、芹菜末。色泽红亮，麻辣鲜香。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>45</p>
+      <a href="https://s.taobao.com/search?q=夫妻肺片即食" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+
+    <div class="sidebar-box" data-label="推荐搭配">
+      <ul class="sidebar-list">
+        <li><span class="label">佐饮</span><span class="value">冰粉 / 酸梅汤</span></li>
+        <li><span class="label">小食</span><span class="value">钟水饺 / 赖汤圆</span></li>
+        <li><span class="label">凉菜</span><span class="value">口水鸡 / 蒜泥白肉</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- DIVIDER -->
+<div class="magazine-grid">
+  <div class="page-divider">
+    <span class="ornament">✦</span>
+  </div>
+</div>
+
+<!-- PULL QUOTE -->
+<div class="magazine-grid">
+  <blockquote class="pull-quote reveal">
+    吃在中国，味在四川。一菜一格，百菜百味，
+    这片土地用花椒与辣椒写就了最浓烈的味觉史诗。
+    <span class="pull-quote-attr">—— 《味觉地图》编辑部</span>
+  </blockquote>
+</div>
+
+<!-- ===== SECTION 02: 粤式 ===== -->
+<div class="section-flip-wrapper" id="sec-guangdong">
+<div class="magazine-grid">
+  <div class="section-header reveal-left">
+    <span class="section-num">02</span>
+    <h2 class="section-title">粤式精致</h2>
+    <p class="section-title-en">GUANGDONG — The Art of Subtle Perfection</p>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="food-card featured reveal">
+    <div class="food-img-wrap">
+      <img src="https://images.unsplash.com/photo-1563245372-f21724e3856d?w=800&q=80" alt="广式早茶" loading="lazy">
+    </div>
+    <div>
+      <div class="food-origin"><span class="num-badge">02</span>广东 · 广州</div>
+      <h3 class="food-name">广式早茶</h3>
+      <p class="food-name-en">Cantonese Morning Tea · Dim Sum</p>
+      <p class="food-desc">
+        "一盅两件"是广州人的生活哲学。虾饺皮薄如纸，透出粉红虾仁；
+        烧卖顶缀蟹黄，肉汁丰盈；叉烧包松软开花，甜咸交融。
+        推车穿行于桌间，蒸汽氤氲中，时光慢了下来。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>88 <span class="currency">起 / 礼盒</span></p>
+      <a href="https://s.taobao.com/search?q=广式早茶点心礼盒" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+  </div>
+
+  <div class="col-left">
+    <div class="food-card reveal">
+      <div class="food-img-wrap">
+        <img src="https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=600&q=80" alt="白切鸡" loading="lazy">
+      </div>
+      <div class="food-caption">PLATE 04-A · 白切鸡</div>
+      <div class="food-origin">广东 · 广州</div>
+      <h3 class="food-name">白切鸡</h3>
+      <p class="food-name-en">White Cut Chicken</p>
+      <p class="food-desc">
+        皮爽肉滑，骨中带血，蘸姜葱酱食用。
+        粤人追求"鸡有鸡味"，大道至简，方为至味。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>55</p>
+      <a href="https://s.taobao.com/search?q=广东白切鸡即食" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+  </div>
+
+  <div class="col-center">
+    <div class="food-card reveal">
+      <div class="food-img-wrap">
+        <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?w=600&q=80" alt="煲仔饭" loading="lazy">
+      </div>
+      <div class="food-caption">PLATE 05-B · 煲仔饭</div>
+      <div class="food-origin">广东 · 广州</div>
+      <h3 class="food-name">腊味煲仔饭</h3>
+      <p class="food-name-en">Clay Pot Rice with Cured Meat</p>
+      <p class="food-desc">
+        丝苗米铺底，腊肠腊肉码齐，猛火煲至锅巴焦脆。
+        淋上特制酱油，滋滋作响中揭开锅盖——
+        那一层金黄锅巴，是整煲的灵魂所在。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>42</p>
+      <a href="https://s.taobao.com/search?q=广式腊味煲仔饭" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+
+    <div class="sidebar-box" data-label="粤菜之最">
+      <ul class="sidebar-list">
+        <li><span class="label">最古老</span><span class="value">烧鹅 · 起源南宋</span></li>
+        <li><span class="label">最讲究</span><span class="value">老火靓汤 · 4h+</span></li>
+        <li><span class="label">最精致</span><span class="value">虾饺 · 13 道褶</span></li>
+        <li><span class="label">最家常</span><span class="value">煲仔饭 · 万家灶头</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-right">
+    <div class="food-card reveal">
+      <div class="food-img-wrap">
+        <img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=600&q=80" alt="叉烧" loading="lazy">
+      </div>
+      <div class="food-caption">PLATE 06-C · 蜜汁叉烧</div>
+      <div class="food-origin">广东 · 广州</div>
+      <h3 class="food-name">蜜汁叉烧</h3>
+      <p class="food-name-en">Honey BBQ Pork · Char Siu</p>
+      <p class="food-desc">
+        五花肉以蜜糖、酱油、五香粉腌渍，
+        明火烤至焦糖色，切片后肉汁横流，
+        甜咸交织，是烧味档口的灵魂。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>48</p>
+      <a href="https://s.taobao.com/search?q=广式蜜汁叉烧" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="magazine-grid">
+  <div class="page-divider">
+    <span class="ornament">✦</span>
+  </div>
+</div>
+
+<!-- AD STRIP -->
+<div class="magazine-grid">
+  <div class="ad-strip">
+    <span>订阅全年 · 免邮到家</span>
+    <span class="ad-dot"></span>
+    <span>全年 12 期 ¥380</span>
+    <span class="ad-dot"></span>
+    <span>扫码即享 9 折</span>
+  </div>
+</div>
+
+<!-- ===== SECTION 03: 陕西 ===== -->
+<div class="section-flip-wrapper" id="sec-shaanxi">
+<div class="magazine-grid">
+  <div class="section-header reveal-left">
+    <span class="section-num">03</span>
+    <h2 class="section-title">秦风面食</h2>
+    <p class="section-title-en">SHAANXI — A Thousand Faces of Noodles</p>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="food-card featured reveal">
+    <div class="food-img-wrap">
+      <img src="https://images.unsplash.com/photo-1555126634-323283e090fa?w=800&q=80" alt="油泼面" loading="lazy">
+    </div>
+    <div>
+      <div class="food-origin"><span class="num-badge">03</span>陕西 · 西安</div>
+      <h3 class="food-name">油泼面</h3>
+      <p class="food-name-en">Biang Biang Noodles · Oil-Splashed Noodles</p>
+      <p class="food-desc">
+        宽如裤带的面条，手工扯制，劲道弹牙。
+        碗中码上蒜末、辣椒面、花椒粉，一勺滚油泼下——
+        "滋啦"一声，香气四溢，辣椒面瞬间绽放出最浓烈的红。
+        这一声响，是三秦大地最动人的烟火气。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>35</p>
+      <a href="https://s.taobao.com/search?q=陕西油泼面速食" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+  </div>
+
+  <div class="col-left">
+    <div class="food-card reveal">
+      <div class="food-img-wrap">
+        <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600&q=80" alt="肉夹馍" loading="lazy">
+      </div>
+      <div class="food-caption">PLATE 07-A · 腊汁肉夹馍</div>
+      <div class="food-origin">陕西 · 西安</div>
+      <h3 class="food-name">腊汁肉夹馍</h3>
+      <p class="food-name-en">Rou Jia Mo · Chinese Hamburger</p>
+      <p class="food-desc">
+        白吉馍外酥里软，腊汁肉肥瘦相间、入口即化。
+        剁碎夹入馍中，肉汁浸润面饼，一口咬下满嘴生香。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>25</p>
+      <a href="https://s.taobao.com/search?q=西安肉夹馍即食" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+  </div>
+
+  <div class="col-center">
+    <div class="sidebar-box" data-label="面条博物馆">
+      <ul class="sidebar-list">
+        <li><span class="label">biángbiáng</span><span class="value">宽面 · 油泼</span></li>
+        <li><span class="label">岐山臊子</span><span class="value">酸辣 · 薄筋光</span></li>
+        <li><span class="label">油泼扯面</span><span class="value">一根面 · 三尺长</span></li>
+        <li><span class="label">蘸水面</span><span class="value">汤面分离 · 蘸食</span></li>
+        <li><span class="label">荞面饸饹</span><span class="value">荞麦 · 北方面食</span></li>
+      </ul>
+    </div>
+
+    <div class="food-card reveal">
+      <div class="food-img-wrap">
+        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80" alt="凉皮" loading="lazy">
+      </div>
+      <div class="food-caption">PLATE 08-B · 秦镇凉皮</div>
+      <div class="food-origin">陕西 · 户县</div>
+      <h3 class="food-name">秦镇凉皮</h3>
+      <p class="food-name-en">Qin Town Cold Skin Noodles</p>
+      <p class="food-desc">
+        米浆蒸制，薄如蝉翼，切条后拌以辣椒油、
+        蒜汁、醋、芝麻酱，酸辣爽滑，夏日消暑佳品。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>18</p>
+      <a href="https://s.taobao.com/search?q=秦镇凉皮速食" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+  </div>
+
+  <div class="col-right">
+    <div class="food-card reveal">
+      <div class="food-img-wrap">
+        <img src="https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=600&q=80" alt="羊肉泡馍" loading="lazy">
+      </div>
+      <div class="food-caption">PLATE 09-C · 羊肉泡馍</div>
+      <div class="food-origin">陕西 · 西安</div>
+      <h3 class="food-name">羊肉泡馍</h3>
+      <p class="food-name-en">Lamb Bread Soup · Pao Mo</p>
+      <p class="food-desc">
+        食客亲手将白吉馍掰成黄豆大小，
+        厨师以浓郁羊汤煮透，配粉丝、木耳、糖蒜。
+        汤浓味醇，寒冬里最暖胃的一碗。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>38</p>
+      <a href="https://s.taobao.com/search?q=西安羊肉泡馍速食" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+
+    <div class="sidebar-box" data-label="掰馍须知">
+      <p style="font-family: var(--mono); font-size: 0.72rem; line-height: 1.8; color: var(--ink-light);">
+        正宗吃法：馍要掰得越小越好，如黄豆粒大小。
+        掰馍是门手艺，也是种修行。急不得，躁不得。
+        老西安人说："掰馍一小时，吃馍五分钟。"
+      </p>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="magazine-grid">
+  <div class="page-divider">
+    <span class="ornament">✦</span>
+  </div>
+</div>
+
+<!-- ===== SECTION 04: 云南 ===== -->
+<div class="section-flip-wrapper" id="sec-yunnan">
+<div class="magazine-grid">
+  <div class="section-header reveal-left">
+    <span class="section-num">04</span>
+    <h2 class="section-title">滇味山珍</h2>
+    <p class="section-title-en">YUNNAN — Where Mountains Feed the Soul</p>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="food-card featured reveal">
+    <div class="food-img-wrap">
+      <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80" alt="过桥米线" loading="lazy">
+    </div>
+    <div>
+      <div class="food-origin"><span class="num-badge">04</span>云南 · 蒙自</div>
+      <h3 class="food-name">过桥米线</h3>
+      <p class="food-name-en">Crossing the Bridge Rice Noodles</p>
+      <p class="food-desc">
+        一碗鸡汤，一层鸡油封住滚烫。生肉片、鹌鹑蛋、鲜菜依次放入，
+        轻轻一搅，瞬间烫熟。米线滑嫩，汤鲜味美。
+        关于"过桥"的传说，是云南最浪漫的美食故事——
+        书生妻子每日过桥送饭，只为让丈夫吃上一口热汤。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>58 <span class="currency">起 / 套装</span></p>
+      <a href="https://s.taobao.com/search?q=云南过桥米线速食" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+  </div>
+
+  <div class="col-left">
+    <div class="food-card reveal">
+      <div class="food-img-wrap">
+        <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=600&q=80" alt="鲜花饼" loading="lazy">
+      </div>
+      <div class="food-caption">PLATE 10-A · 鲜花饼</div>
+      <div class="food-origin">云南 · 昆明</div>
+      <h3 class="food-name">玫瑰鲜花饼</h3>
+      <p class="food-name-en">Rose Petal Cake</p>
+      <p class="food-desc">
+        食用玫瑰花瓣入馅，层层酥皮包裹，
+        花香浓郁而不腻。每一口都是春城的味道。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>36</p>
+      <a href="https://s.taobao.com/search?q=云南鲜花饼玫瑰" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+  </div>
+
+  <div class="col-center">
+    <div class="sidebar-box" data-label="滇味图谱">
+      <ul class="sidebar-list">
+        <li><span class="label">菌类王国</span><span class="value">800+ 种野生菌</span></li>
+        <li><span class="label">汽锅鸡</span><span class="value">建水紫陶 · 蒸馏</span></li>
+        <li><span class="label">饵块</span><span class="value">大米制品 · 烤/炒</span></li>
+        <li><span class="label">乳扇</span><span class="value">大理白族 · 奶制品</span></li>
+        <li><span class="label">普洱茶</span><span class="value">千年古树 · 陈香</span></li>
+      </ul>
+    </div>
+
+    <div class="food-card reveal">
+      <div class="food-img-wrap">
+        <img src="https://images.unsplash.com/photo-1432139509613-5c4255a78e1f?w=600&q=80" alt="汽锅鸡" loading="lazy">
+      </div>
+      <div class="food-caption">PLATE 11-B · 汽锅鸡</div>
+      <div class="food-origin">云南 · 建水</div>
+      <h3 class="food-name">汽锅鸡</h3>
+      <p class="food-name-en">Steam Pot Chicken</p>
+      <p class="food-desc">
+        以建水紫陶汽锅蒸制，蒸汽凝结为汤，
+        不加一滴水，全靠蒸汽化为鲜美鸡汤。
+        三七、天麻入锅，药食同源，滋补养生。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>72</p>
+      <a href="https://s.taobao.com/search?q=云南汽锅鸡建水" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+  </div>
+
+  <div class="col-right">
+    <div class="food-card reveal">
+      <div class="food-img-wrap">
+        <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=600&q=80" alt="野生菌" loading="lazy">
+      </div>
+      <div class="food-caption">PLATE 12-C · 野生菌火锅</div>
+      <div class="food-origin">云南 · 楚雄</div>
+      <h3 class="food-name">野生菌火锅</h3>
+      <p class="food-name-en">Wild Mushroom Hot Pot</p>
+      <p class="food-desc">
+        鸡枞、松茸、牛肝菌、干巴菌……
+        六七种鲜菌同煮，汤底鲜美至极。
+        云南人说："吃菌子要听菌子的话"——
+        煮够时间，方能安心享用这山珍之味。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>128</p>
+      <a href="https://s.taobao.com/search?q=云南野生菌火锅" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="magazine-grid">
+  <div class="page-divider">
+    <span class="ornament">✦</span>
+  </div>
+</div>
+
+<!-- PULL QUOTE 2 -->
+<div class="magazine-grid">
+  <blockquote class="pull-quote reveal">
+    靠山吃山，靠水吃水。云南人把大山的馈赠，
+    做成了世界上最鲜美的味道。每一种菌子，
+    都是森林写给味蕾的情书。
+    <span class="pull-quote-attr">—— 《滇味寻踪》</span>
+  </blockquote>
+</div>
+
+<!-- ===== SECTION 05: 东北 ===== -->
+<div class="section-flip-wrapper" id="sec-dongbei">
+<div class="magazine-grid">
+  <div class="section-header reveal-left">
+    <span class="section-num">05</span>
+    <h2 class="section-title">东北豪情</h2>
+    <p class="section-title-en">NORTHEAST — Bold Flavors, Bigger Hearts</p>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="food-card featured reveal">
+    <div class="food-img-wrap">
+      <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=800&q=80" alt="铁锅炖" loading="lazy">
+    </div>
+    <div>
+      <div class="food-origin"><span class="num-badge">05</span>黑龙江 · 哈尔滨</div>
+      <h3 class="food-name">铁锅炖大鹅</h3>
+      <p class="food-name-en">Iron Pot Stewed Goose</p>
+      <p class="food-desc">
+        大铁锅架在火炕上，大鹅切块与土豆、粉条同炖。
+        锅边贴上玉米面饼子，蒸汽把饼子底部烤得焦脆。
+        掀开锅盖那一刻，浓香扑面——
+        这是东北人冬日里最温暖的记忆，也是待客的最高礼遇。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>98 <span class="currency">起 / 套装</span></p>
+      <a href="https://s.taobao.com/search?q=东北铁锅炖大鹅" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+  </div>
+
+  <div class="col-left">
+    <div class="food-card reveal">
+      <div class="food-img-wrap">
+        <img src="https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=600&q=80" alt="锅包肉" loading="lazy">
+      </div>
+      <div class="food-caption">PLATE 13-A · 锅包肉</div>
+      <div class="food-origin">黑龙江 · 哈尔滨</div>
+      <h3 class="food-name">锅包肉</h3>
+      <p class="food-name-en">Guo Bao Rou · Crispy Sweet &amp; Sour Pork</p>
+      <p class="food-desc">
+        猪里脊裹糊炸至金黄，浇以糖醋汁，
+        外酥里嫩，酸甜可口。东北人的"硬菜"之首。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>38</p>
+      <a href="https://s.taobao.com/search?q=东北锅包肉调料" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+
+    <div class="sidebar-box" data-label="东北名菜谱">
+      <ul class="sidebar-list">
+        <li><span class="label">杀猪菜</span><span class="value">年关 · 酸菜白肉</span></li>
+        <li><span class="label">地三鲜</span><span class="value">茄子 · 土豆 · 青椒</span></li>
+        <li><span class="label">小鸡炖蘑菇</span><span class="value">榛蘑 · 笨鸡</span></li>
+        <li><span class="label">排骨炖豆角</span><span class="value">油豆角 · 肋排</span></li>
+        <li><span class="label">东北大拉皮</span><span class="value">凉菜 · 麻酱</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-center">
+    <div class="food-card reveal">
+      <div class="food-img-wrap">
+        <img src="https://images.unsplash.com/photo-1563245372-f21724e3856d?w=600&q=80" alt="酸菜白肉" loading="lazy">
+      </div>
+      <div class="food-caption">PLATE 14-B · 酸菜白肉</div>
+      <div class="food-origin">吉林 · 长春</div>
+      <h3 class="food-name">酸菜白肉血肠</h3>
+      <p class="food-name-en">Sauerkraut with Pork &amp; Blood Sausage</p>
+      <p class="food-desc">
+        自家腌渍的酸菜切丝，五花肉薄片铺上，
+        血肠切段同煮。酸香开胃，肥而不腻。
+        杀年猪时必做此菜，是东北年味的代表。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>52</p>
+      <a href="https://s.taobao.com/search?q=东北酸菜白肉" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+
+    <div class="food-card reveal">
+      <div class="food-img-wrap">
+        <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?w=600&q=80" alt="烤冷面" loading="lazy">
+      </div>
+      <div class="food-caption">PLATE 15-C · 烤冷面</div>
+      <div class="food-origin">黑龙江 · 鸡西</div>
+      <h3 class="food-name">烤冷面</h3>
+      <p class="food-name-en">Grilled Cold Noodle Sheet</p>
+      <p class="food-desc">
+        铁板上刷油，冷面片煎至微焦，
+        打上鸡蛋，刷酱料，卷入香肠、生菜。
+        街头小吃之王，五块钱的快乐。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>15</p>
+      <a href="https://s.taobao.com/search?q=东北烤冷面" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+  </div>
+
+  <div class="col-right">
+    <div class="food-card reveal">
+      <div class="food-img-wrap">
+        <img src="https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=600&q=80" alt="冻梨" loading="lazy">
+      </div>
+      <div class="food-caption">PLATE 16-D · 冻梨</div>
+      <div class="food-origin">辽宁 · 沈阳</div>
+      <h3 class="food-name">冻梨</h3>
+      <p class="food-name-en">Frozen Pear · Winter Treat</p>
+      <p class="food-desc">
+        秋白梨经反复冻融，表皮乌黑，
+        化冻后咬开一个小口，吸吮冰凉甜汁。
+        零下三十度的东北冬天，这是最天然的冰淇淋。
+      </p>
+      <p class="food-price"><span class="currency">¥</span>22</p>
+      <a href="https://s.taobao.com/search?q=东北冻梨" target="_blank" rel="noopener" class="food-buy">前往淘宝购买</a>
+    </div>
+
+    <div class="sidebar-box" data-label="东北饮食志">
+      <p style="font-family: var(--mono); font-size: 0.72rem; line-height: 1.8; color: var(--ink-light);">
+        东北菜讲究"大盘大碗大份量"。
+        一桌菜，必须够吃、好吃、热闹。
+        没有小碟小碗的讲究，只有实实在在的豪爽。
+        冬天零下三十度，一口热菜暖到心底。
+      </p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===== COLOPHON / FOOTER ===== -->
+<footer class="colophon">
+  <div class="colophon-inner">
+    <div class="colophon-block">
+      <h4>编辑委员会</h4>
+      <ul>
+        <li>主编 — 周味远</li>
+        <li>副主编 — 林食安</li>
+        <li>美术总监 — 陈墨白</li>
+        <li>摄影 — 孙光影 / 吴映像</li>
+        <li>文字编辑 — 赵一勺 / 钱百味</li>
+        <li>校对 — 吴三校</li>
+      </ul>
+    </div>
+    <div class="colophon-block">
+      <h4>出版信息</h4>
+      <ul>
+        <li>出版 — 味觉地图出版社</li>
+        <li>地址 — 成都市锦江区美食街 1 号</li>
+        <li>电话 — 028-8888-6666</li>
+        <li>邮编 — 610000</li>
+        <li>印刷 — 锦城彩印有限公司</li>
+        <li>开本 — 889mm × 1194mm 1/16</li>
+      </ul>
+    </div>
+    <div class="colophon-block">
+      <h4>订阅方式</h4>
+      <ul>
+        <li>全国各地邮局</li>
+        <li>邮发代号：62-2026</li>
+        <li>零售价：¥38.00</li>
+        <li>全年价：¥380.00</li>
+        <li>海外订阅：US$68/年</li>
+        <li>淘宝店铺：味觉地图旗舰店</li>
+      </ul>
+    </div>
+  </div>
+  <div class="colophon-bottom">
+    <div class="colophon-issn">
+      国际标准连续出版物号
+      <span class="issn-num">ISSN 2026-0623</span>
+    </div>
+    <div class="colophon-logo">FA</div>
+    <div class="colophon-issn" style="text-align: right;">
+      国内统一连续出版物号
+      <span class="issn-num">CN 51-2026/G0</span>
+    </div>
+  </div>
+  <div class="colophon-copyright">
+    © 2026 味觉地图 FLAVOR ATLAS · 版权所有 · 未经许可不得转载<br>
+    本刊所载图片及文字之版权归味觉地图出版社所有 · 如有印装质量问题，请寄回本社调换
+  </div>
+</footer>
+
+<script>
+// ===== SCROLL REVEAL =====
+const revealEls = document.querySelectorAll('.reveal, .reveal-left');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+revealEls.forEach(el => observer.observe(el));
+
+// ===== SMOOTH SCROLL TO SECTION =====
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+// ===== RUNNING HEADER =====
+const header = document.getElementById('runningHeader');
+const sections = document.querySelectorAll('.section-flip-wrapper');
+const pageIndicator = document.getElementById('pageIndicator');
+const sectionNames = ['川渝', '粤式', '秦风', '滇味', '东北'];
+
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 600) {
+    header.classList.add('show');
+  } else {
+    header.classList.remove('show');
+  }
+
+  // Update page indicator
+  let currentSection = 0;
+  sections.forEach((sec, i) => {
+    if (sec.getBoundingClientRect().top < window.innerHeight * 0.5) {
+      currentSection = i;
+    }
+  });
+  pageIndicator.textContent = `— 0${currentSection + 1} · ${sectionNames[currentSection]} —`;
+});
+
+// ===== PAGE FLIP EFFECT ON SCROLL =====
+const flipWrappers = document.querySelectorAll('.section-flip-wrapper');
+const flipObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('flipping');
+      setTimeout(() => entry.target.classList.remove('flipping'), 800);
+    }
+  });
+}, { threshold: 0.1 });
+flipWrappers.forEach(el => flipObserver.observe(el));
+
+// ===== PARALLAX ON COVER =====
+const coverDeco = document.querySelector('.cover-deco');
+window.addEventListener('scroll', () => {
+  if (coverDeco) {
+    const y = window.scrollY * 0.3;
+    coverDeco.style.transform = `translateY(${y}px)`;
+  }
+});
+</script>
+</body>
+</html>
